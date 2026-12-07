@@ -8,81 +8,95 @@
 {% endblock %}
 
 {% block body %}
-{# Sidebar #}
 <aside class="navbar navbar-vertical navbar-expand-lg d-print-none" data-bs-theme="dark">
     <div class="container-fluid">
         {% hook 'sylius_admin.common.component.sidebar' with { _prefixes: [] } %}
     </div>
 </aside>
 
-{# Main content wrapper #}
 <div class="page-wrapper">
-    {# Navbar #}
     <header class="navbar d-print-none">
         <div class="container-xl d-flex gap-2 flex-nowrap">
             {% hook 'sylius_admin.common.component.navbar' with { _prefixes: [] } %}
         </div>
     </header>
 
-    {# Page body #}
     <div class="page-body">
         <div class="container-xl">
-            <div id="asyntai-settings-wrap" class="card">
+            <div id="asyntai-settings-wrap" class="card"
+                 data-csrf="{{ csrf_token('asyntai_admin') }}"
+                 data-prepare="{{ path('asyntai_admin_api_prepare') }}"
+                 data-poll="{{ path('asyntai_admin_api_poll') }}"
+                 data-share="{{ path('asyntai_admin_api_share') }}"
+                 data-status="{{ path('asyntai_admin_api_status') }}"
+                 data-reset="{{ path('asyntai_admin_api_reset') }}"
+                 data-connected="{{ isConnected ? '1' : '0' }}">
                 <div class="card-header">
                     <h3 class="card-title">Asyntai AI Chatbot</h3>
                 </div>
                 <div class="card-body">
-                    <p id="asyntai-status" class="mb-4">
+                    <p id="asyntai-status" class="mb-3">
                         Status:
-                        <span style="color:{{ isConnected ? '#28a745' : '#dc3545' }};font-weight:600;">
+                        <span class="asyntai-state {{ isConnected ? 'is-on' : 'is-off' }}">
                             {{ isConnected ? 'Connected' : 'Not connected' }}
                         </span>
                         {% if isConnected and accountEmail %}
                             as {{ accountEmail }}
                         {% endif %}
-                        {% if isConnected %}
-                            <button type="button" id="asyntai-reset" class="btn btn-secondary ms-3">
-                                Reset
-                            </button>
-                        {% endif %}
                     </p>
 
-                    <div id="asyntai-alert" class="alert" style="display:none;"></div>
+                    <div id="asyntai-alert" class="alert" role="status" aria-live="polite" style="display:none;"></div>
 
-                    <div id="asyntai-connected-box" style="display:{{ isConnected ? 'block' : 'none' }};">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h4 class="mb-3">Asyntai is now enabled</h4>
-                                <p class="text-muted mb-4">Set up your AI chatbot, review chat logs and more:</p>
-                                <a href="https://asyntai.com/dashboard" target="_blank" rel="noopener" class="btn btn-primary">
-                                    Open Asyntai Panel
-                                </a>
-                                <p class="mt-4 text-muted">
-                                    <strong>Tip:</strong> If you want to change how the AI answers, please
-                                    <a href="https://asyntai.com/dashboard#setup" target="_blank" rel="noopener">
-                                        go here
-                                    </a>.
-                                </p>
-                            </div>
-                        </div>
+                    {% if needsReconnect %}
+                        <div class="alert alert-warning">Click "Connect again" once, so the chatbot can start reading your products.</div>
+                    {% endif %}
+
+                    <div class="asyntai-box">
+                        {% if isConnected %}
+                            <h4 class="mb-2">Asyntai is enabled on your shop</h4>
+                            <p class="text-muted mb-3">Set up your AI chatbot, review chat logs and more in the Asyntai dashboard.</p>
+                            <a href="https://asyntai.com/dashboard" target="_blank" rel="noopener" class="btn btn-primary">Open Asyntai dashboard</a>
+                            <button type="button" id="asyntai-connect-btn" class="btn btn-outline-secondary ms-2">Connect again</button>
+                        {% else %}
+                            <p class="mb-3">Create a free Asyntai account or sign in to enable the chatbot.</p>
+                            <button type="button" id="asyntai-connect-btn" class="btn btn-primary">Get started</button>
+                        {% endif %}
                     </div>
 
-                    <div id="asyntai-popup-wrap" style="display:{{ isConnected ? 'none' : 'block' }};">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <p class="mb-4">Create a free Asyntai account or sign in to enable the chatbot</p>
-                                <button type="button" id="asyntai-connect-btn" class="btn btn-primary">
-                                    Get started
-                                </button>
-                                <p class="mt-3 text-muted">
-                                    If it doesn't work,
-                                    <a href="#" id="asyntai-fallback-link" target="_blank" rel="noopener">
-                                        open the connect window
-                                    </a>.
-                                </p>
-                            </div>
-                        </div>
+                    <h4 class="mt-4 mb-2">What the chatbot may read</h4>
+                    <p class="text-muted mb-3">
+                        The chatbot reads your products (name, description, price, stock, categories) and your
+                        shipping, payment and contact details, so it can answer shoppers with current facts.
+                        It reads only what a visitor of the chosen channel can see. It never reads customers,
+                        orders or cost prices. Asyntai reads it once a day.
+                    </p>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="asyntai-share" {{ sharing ? 'checked' : '' }}>
+                        <label class="form-check-label" for="asyntai-share">Share products and shop information with the chatbot</label>
                     </div>
+                    {% if channels|length > 1 %}
+                        <div class="mb-3" style="max-width:360px;">
+                            <label class="form-label" for="asyntai-channel">Channel</label>
+                            <select id="asyntai-channel" class="form-select">
+                                {% for code, name in channels %}
+                                    <option value="{{ code }}" {{ code == channelCode ? 'selected' : '' }}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% elseif channelCode %}
+                        <input type="hidden" id="asyntai-channel" value="{{ channelCode }}">
+                    {% endif %}
+                    <button type="button" id="asyntai-share-save" class="btn btn-outline-primary">Save</button>
+                    {% if isConnected %}
+                        <p id="asyntai-sync" class="mt-3 mb-0 text-muted" role="status" aria-live="polite"></p>
+                    {% endif %}
+
+                    {% if isConnected %}
+                        <hr class="my-4">
+                        <h4 class="mb-2">Disconnect</h4>
+                        <p class="text-muted mb-3">Removes the chat from your shop and stops all sharing. Your Asyntai account stays as it is.</p>
+                        <button type="button" id="asyntai-reset" class="btn btn-outline-danger">Disconnect</button>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -92,11 +106,5 @@
 
 {% block javascripts %}
     {{ parent() }}
-    <script>
-        var asyntaiConfig = {
-            saveUrl: '{{ path('asyntai_admin_api_save') }}',
-            resetUrl: '{{ path('asyntai_admin_api_reset') }}'
-        };
-    </script>
     <script src="{{ asset('bundles/asyntaisyliuschatbotplugin/js/admin.js') }}"></script>
 {% endblock %}

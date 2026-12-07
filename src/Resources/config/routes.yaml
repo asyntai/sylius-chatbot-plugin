@@ -1,4 +1,4 @@
-# Asyntai Chatbot Admin Routes
+# Asyntai Chatbot routes: the admin screen (/admin/asyntai/...) and the signed store feed (/asyntai/feed)
 asyntai_admin:
-    resource: '../../Controller/Admin/'
+    resource: '../../Controller/'
     type: attribute

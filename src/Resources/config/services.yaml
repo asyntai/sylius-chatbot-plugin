@@ -25,10 +25,31 @@ services:
         alias: Asyntai\SyliusChatbotPlugin\Service\ConfigService
         public: true
 
+    # What the store feed shares (products, categories, shop information)
+    Asyntai\SyliusChatbotPlugin\Service\StoreFeed:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $channelRepository: '@sylius.repository.channel'
+            $router: '@router'
+            $productClass: '%sylius.model.product.class%'
+            $productTaxonClass: '%sylius.model.product_taxon.class%'
+            $shippingMethodClass: '%sylius.model.shipping_method.class%'
+            $paymentMethodClass: '%sylius.model.payment_method.class%'
+
     # Admin Controller
     Asyntai\SyliusChatbotPlugin\Controller\Admin\SettingsController:
         arguments:
             $configService: '@Asyntai\SyliusChatbotPlugin\Service\ConfigService'
+            $feed: '@Asyntai\SyliusChatbotPlugin\Service\StoreFeed'
+        tags:
+            - { name: controller.service_arguments }
+
+    # Store feed (the only public address, signed requests only)
+    Asyntai\SyliusChatbotPlugin\Controller\FeedController:
+        public: true
+        arguments:
+            $config: '@Asyntai\SyliusChatbotPlugin\Service\ConfigService'
+            $feed: '@Asyntai\SyliusChatbotPlugin\Service\StoreFeed'
         tags:
             - { name: controller.service_arguments }
 

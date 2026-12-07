@@ -48,6 +48,18 @@ final class AsyntaiSyliusChatbotExtension extends Extension implements PrependEx
             ],
         ]);
 
+        // Register the plugin's migration, so "doctrine:migrations:migrate"
+        // (and "sylius:install") creates the settings table. The migration
+        // uses CREATE TABLE IF NOT EXISTS, so shops that already ran
+        // "asyntai:install" are not affected.
+        if ($container->hasExtension('doctrine_migrations')) {
+            $container->prependExtensionConfig('doctrine_migrations', [
+                'migrations_paths' => [
+                    'Asyntai\SyliusChatbotPlugin\Migrations' => dirname(__DIR__) . '/Migrations',
+                ],
+            ]);
+        }
+
         // For Sylius 2.x - use Twig Hooks to inject widget in shop
         if ($container->hasExtension('sylius_twig_hooks')) {
             $container->prependExtensionConfig('sylius_twig_hooks', [

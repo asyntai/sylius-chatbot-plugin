@@ -4,6 +4,8 @@ Create and launch AI assistant/chatbot for your Sylius website in minutes. It ta
 
 This plugin embeds the Asyntai chatbot on your Sylius site and provides a simple admin interface to connect your site to Asyntai.
 
+**New in 1.1.0: the chatbot knows your catalogue.** After you connect, the chatbot reads your products (name, description, price, offer price, stock, variants, categories) and your shipping, payment and contact details, so it answers shoppers with current facts. It reads only what a visitor of the chosen channel can see, never customers, orders or cost prices. You can switch sharing off at any time.
+
 
 ## Why choose Asyntai?
 
@@ -50,7 +52,7 @@ php bin/console cache:clear
        resource: '@AsyntaiSyliusChatbotPlugin/Resources/config/routes.yaml'
    ```
 
-4. Run the install command (creates the database table automatically):
+4. Create the settings table, either with your migrations (`php bin/console doctrine:migrations:migrate`, the plugin registers its own migration) or with the install command:
    ```bash
    php bin/console asyntai:install
    ```
@@ -80,6 +82,28 @@ After installation:
 
 Don't have an account yet? Create a free Asyntai account at [asyntai.com/auth](https://asyntai.com/auth)
 
+## What the chatbot may read
+
+Under **Asyntai Chatbot** in the admin menu, the switch **Share products and shop information with the chatbot** controls sharing. With more than one channel, you also choose which channel's catalogue, prices and language are shared.
+
+| Shared | Never shared |
+| --- | --- |
+| Enabled products in the chosen channel: name, description, price, offer price, stock, variants, categories, main image | Disabled products, products not in the channel |
+| Shipping methods and their fees, payment methods | Customers, orders, carts |
+| The channel's contact email, phone and address | Cost prices, admin users |
+
+Asyntai reads this once a day through `/asyntai/feed`. The feed answers only requests signed with a secret that your shop and Asyntai agree on when you connect, and refuses every other request. Switching sharing off makes the feed empty, and Asyntai then removes what it read before. **Disconnect** deletes the secret.
+
+### Updating from 1.0.0
+
+```bash
+composer update asyntai/sylius-chatbot-plugin
+php bin/console assets:install public
+php bin/console cache:clear
+```
+
+Your connection stays. Open **Asyntai Chatbot** in the admin and click **Connect again** once, so the chatbot can start reading your products.
+
 ## Managing Your Chatbot
 
 Once connected, you can manage your chatbot settings, review chat logs, and customize AI responses at:
@@ -89,7 +113,7 @@ Once connected, you can manage your chatbot settings, review chat logs, and cust
 
 ## Requirements
 
-- Sylius 2.0 or higher
+- Sylius 2.0 or higher (version 1.1.0 is tested on Sylius 2.2.13 and 2.3.3)
 - PHP 8.2 or higher
 - Symfony 7.0 or higher
 - Backend admin access for configuration

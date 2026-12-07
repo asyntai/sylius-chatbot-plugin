@@ -9,5 +9,5 @@
  #}
 
 {% if settings.site_id is defined and settings.site_id %}
-<script src="{{ settings.script_url }}" async defer data-asyntai-id="{{ settings.site_id }}"></script>
+<script>(function(){var l=function(){var s=document.createElement("script");s.src="{{ settings.script_url }}";s.async=true;s.setAttribute("data-asyntai-id","{{ settings.site_id }}");document.head.appendChild(s)};if(document.readyState==="complete"){l()}else{window.addEventListener("load",l)}})();</script>
 {% endif %}

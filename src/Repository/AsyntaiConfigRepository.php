@@ -16,6 +16,7 @@ namespace Asyntai\SyliusChatbotPlugin\Repository;
 
 use Asyntai\SyliusChatbotPlugin\Entity\AsyntaiConfig;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -35,7 +36,14 @@ class AsyntaiConfigRepository extends ServiceEntityRepository
 
     public function getValue(string $key): ?string
     {
-        $config = $this->findByKey($key);
+        try {
+            $config = $this->findByKey($key);
+        } catch (TableNotFoundException) {
+            // Installed but "asyntai:install" not run yet: the shop keeps
+            // working and the chat simply stays off.
+            return null;
+        }
+
         return $config?->getConfigValue();
     }
 

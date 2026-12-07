@@ -20,6 +20,19 @@ final class Version20250101000000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        $platform = strtolower((string) get_class($this->connection->getDatabasePlatform()));
+        if (str_contains($platform, 'postgre')) {
+            $this->addSql('CREATE TABLE IF NOT EXISTS asyntai_config (
+                id SERIAL NOT NULL,
+                config_key VARCHAR(255) NOT NULL,
+                config_value TEXT DEFAULT NULL,
+                PRIMARY KEY(id)
+            )');
+            $this->addSql('CREATE UNIQUE INDEX IF NOT EXISTS UNIQ_ASYNTAI_CONFIG_KEY ON asyntai_config (config_key)');
+
+            return;
+        }
+
         $this->addSql('CREATE TABLE IF NOT EXISTS asyntai_config (
             id INT AUTO_INCREMENT NOT NULL,
             config_key VARCHAR(255) NOT NULL,

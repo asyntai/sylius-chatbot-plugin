@@ -4,7 +4,7 @@
     "description": "Asyntai - AI Chatbot for Sylius",
     "keywords": ["sylius", "chatbot", "ai", "plugin", "asyntai"],
     "license": "MIT",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "authors": [
         {
             "name": "Asyntai",

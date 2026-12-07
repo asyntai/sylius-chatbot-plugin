@@ -115,3 +115,9 @@ p.asyntai-connected-text,
     font-weight: 600 !important;
     color: #666 !important;
 }
+
+/* 1.1.0 settings screen */
+.asyntai-state { font-weight: 600; }
+.asyntai-state.is-on { color: #1e7e34; }
+.asyntai-state.is-off { color: #b02a37; }
+.asyntai-box { border: 1px solid #e6e7e9; border-radius: 8px; padding: 20px; background: #fafafa; }
